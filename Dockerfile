@@ -22,9 +22,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # 3. 下载并安装 cloudflared
-# 注意: 这里使用的是 amd64 架构，如果你是在 ARM (如 M1/M2 Mac 或 树莓派) 上构建，
-# 请将链接中的 'amd64' 替换为 'arm64'
-RUN curl -L --output cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 && \
+# 用 buildx 注入的 TARGETARCH（amd64 / arm64）自动选择对应架构的二进制，
+# 这样同一份 Dockerfile 可以同时产出 amd64 与 arm64 镜像。
+ARG TARGETARCH
+RUN curl -L --output cloudflared "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${TARGETARCH}" && \
     mv cloudflared /usr/local/bin/cloudflared && \
     chmod +x /usr/local/bin/cloudflared && \
     cloudflared --version
